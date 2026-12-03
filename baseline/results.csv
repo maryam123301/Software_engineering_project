@@ -1,0 +1,4 @@
+scenario,avg_travel_time,total_delay,throughput,avg_congestion_pct,system_pressure
+light,6.000,0.250,0.017,0.193,0.009
+normal,6.429,19.500,0.233,2.315,0.362
+heavy,10.575,225.000,0.667,6.915,3.583

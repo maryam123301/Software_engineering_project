@@ -2,6 +2,7 @@
 #define GRAPH_H
 
 #include <vector>
+#include <deque>
 #include <string>
 #include <iostream>
 #include "Node.h"
@@ -11,10 +12,17 @@ class Graph {
 public:
     int numNodes;
     std::vector<Node> nodes;
-    std::vector<Edge> allEdges;
+    // deque: adding edges never moves existing ones, so every Edge* stays valid (no fixed pool needed)
+    std::deque<Edge> allEdges;
     std::vector<std::vector<Edge*>> adjList;
 
-    explicit Graph(int n = 0, int maxEdges = 500);
+    // maxEdges is no longer used (edges grow on demand); kept so old calls still compile.
+    explicit Graph(int n = 0, int maxEdges = 0);
+
+    // Nodes and edges point into this graph's own storage, so a copy would point into the original
+    // and dangle once it is destroyed. Copying is therefore forbidden; pass Graph by pointer/reference.
+    Graph(const Graph&) = delete;
+    Graph& operator=(const Graph&) = delete;
 
     int   addNode(const std::string& name = "");
     Edge* addEdge(int from, int to,

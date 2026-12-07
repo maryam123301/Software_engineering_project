@@ -111,8 +111,8 @@ bool loadDemoNetwork(Graph*& outGraph, std::vector<VehicleSpawnEvent>& outEvents
 
 Graph* buildManualNetwork(std::vector<VehicleSpawnEvent>& spawnEvents) {
     std::cout << "\n=== Manual Network Builder ===\n";
-    int numNodes = readInt("Enter number of intersections (2-20): ", 2, 20);
-    Graph* g = new Graph(numNodes, 200);
+    int numNodes = readInt("Enter number of intersections (at least 2): ", 2);
+    Graph* g = new Graph(numNodes);
     for (int i = 0; i < numNodes; i++) {
         std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
         std::cout << "Name for intersection " << i << ": ";
@@ -120,7 +120,7 @@ Graph* buildManualNetwork(std::vector<VehicleSpawnEvent>& spawnEvents) {
         if (name.empty()) name = "Node_" + std::to_string(i);
         g->addNode(name);
     }
-    int numEdges = readInt("Enter number of roads: ", 1, 200);
+    int numEdges = readInt("Enter number of roads (at least 1): ", 1);
     for (int i = 0; i < numEdges; i++) {
         std::cout << "\n-- Road " << (i + 1) << " --\n";
         int from = readInt("  From: ", 0, numNodes - 1);
@@ -133,11 +133,11 @@ Graph* buildManualNetwork(std::vector<VehicleSpawnEvent>& spawnEvents) {
         g->addEdge(from, to, len, spd, cap, dis);
     }
     if (readYesNo("\nAdd vehicles now?")) {
-        int nv = readInt("How many? ", 1, 500);
+        int nv = readInt("How many? ", 1);
         for (int i = 0; i < nv; i++) {
             int s = readInt("  Src: ", 0, numNodes - 1);
             int d = readInt("  Dst: ", 0, numNodes - 1);
-            int t = readInt("  Time: ", 0, 9999);
+            int t = readInt("  Time: ", 0);
             spawnEvents.push_back({ t, s, d });
         }
     }

@@ -5,12 +5,11 @@
 #include <iomanip>
 #include <stdexcept>
 
-Graph::Graph(int n, int maxEdges) : numNodes(0) {
+Graph::Graph(int n, int /*maxEdges: unused*/) : numNodes(0) {
     if (n > 0) {
         nodes.reserve(n);
         adjList.reserve(n);
     }
-    allEdges.reserve(maxEdges);
 }
 
 int Graph::addNode(const std::string& name) {
@@ -27,10 +26,6 @@ Edge* Graph::addEdge(int from, int to,
     double alpha, double beta) {
     if (!nodeExists(from) || !nodeExists(to)) {
         std::cerr << "addEdge: invalid node IDs " << from << " " << to << "\n";
-        return nullptr;
-    }
-    if (allEdges.size() >= allEdges.capacity()) {
-        std::cerr << "addEdge: edge pool full! Increase maxEdges in Graph constructor.\n";
         return nullptr;
     }
     allEdges.emplace_back(from, to, length, maxSpeed,

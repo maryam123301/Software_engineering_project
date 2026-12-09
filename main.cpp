@@ -1,4 +1,4 @@
-#include <iostream>
+-#include <iostream>
 #include <string>
 #include <limits>
 #include <vector>
@@ -47,7 +47,7 @@ bool readYesNo(const std::string& prompt) {
 }
 
 bool loadDemoNetwork(Graph*& outGraph, std::vector<VehicleSpawnEvent>& outEvents) {
-    std::ifstream file("Custom Network Input.txt");
+    std::ifstream file("config/traffic_network.txt");
     if (!file.is_open()) {
         std::cerr << "Error: Could not open Custom Network Input.txt\n";
         return false;

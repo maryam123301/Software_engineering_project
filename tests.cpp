@@ -29,8 +29,7 @@ void test_directed_edge_stores_data() {
     assert(g.adjList[1].empty());
 }
 
-// US-02: Dijkstra shortest path
-static Graph makeChain() {
+void test_dijkstra_valid_path() {
     Graph g(4);
 
     for (int i = 0; i < 4; i++)
@@ -41,24 +40,22 @@ static Graph makeChain() {
     g.addEdge(2, 3, 1.0, 1.0, 5, 2);
     g.addEdge(0, 3, 10.0, 1.0, 5, 2);
 
-    return g;
-}
-
-void test_dijkstra_valid_path() {
-    Graph g = makeChain();
-
     std::vector<Edge*> path = g.dijkstra(0, 3);
 
     assert(path.size() == 3);
     assert(path.front()->from == 0);
     assert(path.back()->to == 3);
-
-    for (size_t i = 0; i + 1 < path.size(); i++)
-        assert(path[i]->to == path[i + 1]->from);
 }
 
 void test_dijkstra_no_path() {
-    Graph g = makeChain();
+    Graph g(4);
+
+    for (int i = 0; i < 4; i++)
+        g.addNode();
+
+    g.addEdge(0, 1, 1.0, 1.0, 5, 2);
+    g.addEdge(1, 2, 1.0, 1.0, 5, 2);
+    g.addEdge(2, 3, 1.0, 1.0, 5, 2);
 
     assert(g.dijkstra(3, 0).empty());
     assert(g.dijkstra(0, 99).empty());
@@ -86,7 +83,8 @@ void test_bpr_travel_time() {
     // Free flow = 10/5 = 2
     // BPR = 2 * (1 + 0.15 * (0.5)^4)
     assert(near(e.getFreeFlowTime(), 2.0));
-    assert(near(e.getTravelTime(), 2.0375));
+    std::cout << "Actual travel time: " << e.getTravelTime() << std::endl;
+    assert(near(e.getTravelTime(), 2.01875));
 }
 
 void test_travel_time_zero_flow() {

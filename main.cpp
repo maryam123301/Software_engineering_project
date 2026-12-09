@@ -46,68 +46,186 @@ bool readYesNo(const std::string& prompt) {
     }
 }
 
-bool loadDemoNetwork(Graph*& outGraph, std::vector<VehicleSpawnEvent>& outEvents) {
+
+bool loadDemoNetwork(Graph*& outGraph,
+    std::vector<VehicleSpawnEvent>& outEvents) {
+
+    outGraph = nullptr;
+    outEvents.clear();
+
     std::ifstream file("config/traffic_network.txt");
+
     if (!file.is_open()) {
-        std::cerr << "Error: Could not open Custom Network Input.txt\n";
+        std::cerr << "Error: Could not open config/traffic_network.txt\n";
         return false;
     }
+
     std::string line;
-    int lineNum = 0;
+
     auto getNext = [&]() -> std::string {
         while (std::getline(file, line)) {
-            lineNum++;
             size_t s = line.find_first_not_of(" \t\r\n");
-            if (s == std::string::npos) continue;
+
+            if (s == std::string::npos)
+                continue;
+
             size_t e = line.find_last_not_of(" \t\r\n");
             return line.substr(s, e - s + 1);
         }
-        return "";
-        };
 
+        return "";
+    };
+
+    auto parseInt = [](const std::string& value, int& result) {
+        try {
+            size_t pos;
+            result = std::stoi(value, &pos);
+            return pos == value.size();
+        }
+        catch (...) {
+            return false;
+        }
+    };
+
+    // Validate node count
     std::string token = getNext();
-    if (token.empty()) return false;
-    int numNodes = std::stoi(token);
-    if (numNodes < 2 || numNodes > 100) return false;
+    int numNodes;
+
+    if (token.empty() || !parseInt(token, numNodes) ||
+        numNodes < 2 || numNodes > 100) {
+        std::cerr << "Invalid node count.\n";
+        return false;
+    }
 
     Graph* g = new Graph(numNodes, numNodes * 10);
-    outGraph = g;
 
+    // Load node names
     for (int i = 0; i < numNodes; i++) {
         std::string name = getNext();
-        if (name.empty()) { delete g; return false; }
+
+        if (name.empty()) {
+            std::cerr << "Invalid node name.\n";
+            delete g;
+            return false;
+        }
+
         g->addNode(name);
     }
 
+    // Validate road count
     token = getNext();
-    if (token.empty()) { delete g; return false; }
-    int numEdges = std::stoi(token);
+    int numEdges;
 
+    if (token.empty() || !parseInt(token, numEdges) ||
+        numEdges < 1 || numEdges > numNodes * 10) {
+        std::cerr << "Invalid road count.\n";
+        delete g;
+        return false;
+    }
+
+    // Load and validate roads
     for (int i = 0; i < numEdges; i++) {
         std::string el = getNext();
-        if (el.empty()) { delete g; return false; }
+
+        if (el.empty()) {
+            std::cerr << "Missing road data.\n";
+            delete g;
+            return false;
+        }
+
         std::istringstream iss(el);
+
         int from, to, cap, dis;
         double len, spd;
-        if (!(iss >> from >> to >> len >> spd >> cap >> dis)) {
-            delete g; return false;
+        std::string extra;
+
+        if (!(iss >> from >> to >> len >> spd >> cap >> dis) ||
+            (iss >> extra)) {
+            std::cerr << "Invalid road format.\n";
+            delete g;
+            return false;
         }
+
+        if (from < 0 || from >= numNodes ||
+            to < 0 || to >= numNodes ||
+            from == to ||
+            !std::isfinite(len) || !std::isfinite(spd) ||
+            len <= 0 || spd <= 0 ||
+            cap <= 0 || dis <= 0 || dis > cap) {
+
+            std::cerr << "Invalid road values or node IDs.\n";
+            delete g;
+            return false;
+        }
+
         g->addEdge(from, to, len, spd, cap, dis);
     }
 
+    // Validate vehicle count
     token = getNext();
-    if (token.empty()) return true;
-    int numV = std::stoi(token);
-    for (int i = 0; i < numV; i++) {
-        std::string vl = getNext();
-        if (vl.empty()) { delete g; return false; }
-        std::istringstream iss(vl);
-        int t, s, d;
-        if (!(iss >> t >> s >> d)) { delete g; return false; }
-        outEvents.push_back({ t, s, d });
+
+    if (!token.empty()) {
+        int numV;
+
+        if (!parseInt(token, numV) || numV < 0 || numV > 10000) {
+            std::cerr << "Invalid vehicle count.\n";
+            delete g;
+            return false;
+        }
+
+        // Load and validate vehicles
+        for (int i = 0; i < numV; i++) {
+            std::string vl = getNext();
+
+            if (vl.empty()) {
+                std::cerr << "Missing vehicle data.\n";
+                delete g;
+                return false;
+            }
+
+            std::istringstream iss(vl);
+
+            int t, s, d;
+            std::string extra;
+
+            if (!(iss >> t >> s >> d) || (iss >> extra)) {
+                std::cerr << "Invalid vehicle format.\n";
+                delete g;
+                return false;
+            }
+
+            if (t < 0 ||
+                s < 0 || s >= numNodes ||
+                d < 0 || d >= numNodes ||
+                s == d) {
+
+                std::cerr << "Invalid vehicle time or source/destination ID.\n";
+                delete g;
+                return false;
+            }
+
+            outEvents.push_back({t, s, d});
+        }
     }
+
+    // Reject unexpected extra data
+    if (!getNext().empty()) {
+        std::cerr << "Unexpected extra data in configuration file.\n";
+        delete g;
+        outEvents.clear();
+        return false;
+    }
+
+    outGraph = g;
+
+    std::cout << "Configuration loaded successfully.\n";
+    std::cout << "Nodes: " << numNodes
+              << ", Roads: " << numEdges
+              << ", Vehicles: " << outEvents.size() << "\n";
+
     return true;
 }
+
 
 Graph* buildManualNetwork(std::vector<VehicleSpawnEvent>& spawnEvents) {
     std::cout << "\n=== Manual Network Builder ===\n";

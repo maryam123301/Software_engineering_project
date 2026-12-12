@@ -23,10 +23,12 @@ public:
 
     int currentTime;
     int nextVehicleId;
+    SignalMode signalMode;
 
     std::vector<VehicleSpawnEvent> spawnSchedule;
 
-    explicit Simulation(Graph* graph, int greenDuration = 5);
+    explicit Simulation(Graph* graph, int greenDuration = 5,
+                    SignalMode mode = SignalMode::ADAPTIVE);
 
     void scheduleVehicle(int timeStep, int source, int destination);
     void scheduleVehicles(const std::vector<VehicleSpawnEvent>& events);

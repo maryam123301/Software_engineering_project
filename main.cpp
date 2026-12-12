@@ -1,4 +1,4 @@
--#include <iostream>
+#include <iostream>
 #include <string>
 #include <limits>
 #include <vector>
@@ -298,7 +298,13 @@ int main() {
 
     int greenDuration = readInt("Green phase duration T_g (1-20): ", 1, 20);
 
-    Simulation sim(g, greenDuration);
+    int modeChoice = readInt(
+    "Select Signal Mode (1 = Adaptive, 2 = Fixed-Time): ", 1, 2);
+
+SignalMode selectedMode =
+    (modeChoice == 1) ? SignalMode::ADAPTIVE : SignalMode::FIXED_TIME;
+
+Simulation sim(g, greenDuration, selectedMode);
     sim.scheduleVehicles(events);
 
     GUI gui(1280, 800);
@@ -359,7 +365,12 @@ int main() {
             shouldReset = false;
         }
     }
+    std::string csvFile =
+    (selectedMode == SignalMode::FIXED_TIME)
+    ? "fixed_time_results.csv"
+    : "adaptive_results.csv";
 
+sim.metrics.exportCSV(csvFile);
     delete g;
     return 0;
 }

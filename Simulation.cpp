@@ -3,9 +3,11 @@
 #include <iomanip>
 #include <stdexcept>
 #include <cmath>
+#include <string>
 
-Simulation::Simulation(Graph* graph, int greenDuration)
-    : graph(graph), metrics(1.0, 1.0), currentTime(0), nextVehicleId(0) {
+Simulation::Simulation(Graph* graph, int greenDuration, SignalMode mode)
+    : graph(graph), metrics(1.0, 1.0),
+      currentTime(0), nextVehicleId(0), signalMode(mode) {
     if (!graph) throw std::invalid_argument("Null graph");
     vehicles.reserve(5000);
     for (int i = 0; i < graph->numNodes; i++)
@@ -111,7 +113,8 @@ void Simulation::tickVehicles() {
 
 void Simulation::updateSignals() {
     for (int i = 0; i < graph->numNodes; i++)
-        signals[static_cast<size_t>(i)].update(graph->nodes[i].incomingEdges);
+        signals[static_cast<size_t>(i)].update(
+            graph->nodes[i].incomingEdges, signalMode);
 }
 
 void Simulation::dischargeQueues() {
@@ -187,4 +190,10 @@ void Simulation::printFinalReport() const {
     std::cout << "\n=== SIMULATION COMPLETE after " << currentTime << " steps ===\n";
     metrics.printSummary();
     metrics.printStepHistory();
+    const std::string csvFile =
+    (signalMode == SignalMode::FIXED_TIME)
+    ? "fixed_time_results.csv"
+    : "adaptive_results.csv";
+
+metrics.exportCSV(csvFile);
 }

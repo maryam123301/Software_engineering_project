@@ -1,9 +1,11 @@
+
 #ifndef METRICS_H
 #define METRICS_H
 
 #include <vector>
 #include <iostream>
 #include <iomanip>
+#include <string>
 
 class Vehicle;
 class Graph;
@@ -22,8 +24,8 @@ class Graph;
 // ============================================================
 
 struct StepSnapshot {
-    int    timeStep;
-    int    arrivedThisStep;
+    int timeStep;
+    int arrivedThisStep;
     double avgCongestion;
     double objectiveFunctionValue;
 };
@@ -31,46 +33,45 @@ struct StepSnapshot {
 class Metrics {
 public:
 
-    // ── Accumulators ──────────────────────────────────────────
-    int    totalVehiclesSpawned;
-    int    totalVehiclesArrived;
-    double totalTravelTime;    // Sum of all individual travel times
-    double totalFreeFlowTime;  // Sum of free-flow times for same routes
-    double totalDelay;         // Σ (T_sd - T_sd_free)
+    // Accumulators
+    int totalVehiclesSpawned;
+    int totalVehiclesArrived;
+    double totalTravelTime;
+    double totalFreeFlowTime;
+    double totalDelay;
+
+    // CSV export
+    bool exportCSV(const std::string& filename) const;
 
     // Time-series log for post-simulation analysis
     std::vector<StepSnapshot> history;
 
-    // Objective function weights (α, β from section 4.9)
-    double objAlpha; // weight for queue length term
-    double objBeta;  // weight for congestion squared term
+    // Objective function weights
+    double objAlpha;
+    double objBeta;
 
-    // ── Constructor ───────────────────────────────────────────
+    // Constructor
     Metrics(double objAlpha = 1.0, double objBeta = 1.0);
 
-    // ── Per-Step Update ───────────────────────────────────────
-    // Called every simulation step to record current state.
+    // Per-Step Update
     void update(int timeStep,
-        const std::vector<Vehicle>& vehicles,
-        const Graph& graph);
+                const std::vector<Vehicle>& vehicles,
+                const Graph& graph);
 
-    // ── On Vehicle Arrival ────────────────────────────────────
-    // Called when a specific vehicle arrives at its destination.
-    // freeFlowTime = what the travel time would be with no congestion.
+    // On Vehicle Arrival
     void recordArrival(const Vehicle& v, double freeFlowTime);
 
-    // ── Final Report ──────────────────────────────────────────
+    // Final Report
     void printSummary() const;
-    void printStepHistory() const; // Print per-step log
+    void printStepHistory() const;
 
-    // ── Computed Metrics ──────────────────────────────────────
-    double getAverageTravelTime()  const;
-    double getTotalDelay()         const;
+    // Computed Metrics
+    double getAverageTravelTime() const;
+    double getTotalDelay() const;
     double getThroughput(int totalSteps) const;
 
 private:
-    // Computes the objective function value:
-    //   Σ_(i,j) [α*Q_ij(t) + β*(f_ij/c_ij)²]
+    // Computes the objective function value
     double computeObjectiveFunction(const Graph& graph) const;
 };
 

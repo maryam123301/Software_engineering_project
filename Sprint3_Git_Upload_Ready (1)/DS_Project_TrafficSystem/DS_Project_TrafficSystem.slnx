@@ -1,0 +1,7 @@
+<Solution>
+  <Configurations>
+    <Platform Name="x64" />
+    <Platform Name="x86" />
+  </Configurations>
+  <Project Path="DS_Project_TrafficSystem.vcxproj" Id="36f3cd8d-dd5a-43c4-a970-86bb9d90d7d0" />
+</Solution>

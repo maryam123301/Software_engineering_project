@@ -1,0 +1,20 @@
+digraph ClassDiagram {
+  graph [label="Traffic Flow Optimization System — Class Diagram", labelloc=t, fontsize=20, fontname="Arial", rankdir=TB, splines=ortho];
+  node [shape=record, style="rounded,filled", fillcolor="#F5F8FC", color="#315A7D", fontname="Arial", fontsize=10];
+  edge [fontname="Arial", fontsize=9, color="#4B5563"];
+  GraphClass [label="{Graph|+ numNodes\l+ nodes : vector of Node\l+ allEdges : vector of Edge\l+ adjList\l|+ addNode()\l+ addEdge()\l+ dijkstra()\l}"];
+  NodeClass [label="{Node|+ id\l+ name\l+ incomingEdges\l|+ addIncomingEdge()\l}"];
+  EdgeClass [label="{Edge|+ from, to\l+ length, maxSpeed, capacity\l+ flow, signalState\l+ incident state\l+ waitingQueue : queue<int>\l|+ getTravelTime()\l+ getEffectiveCapacity()\l+ startIncident()\l+ updateIncident()\l}"];
+  Simulation [label="{Simulation|+ graph : Graph*\l+ vehicles : vector of Vehicle\l+ signals : vector of TrafficSignal\l+ metrics : Metrics\l+ spawnSchedule\l+ incidentSchedule\l|+ step()\l+ spawnVehicle()\l+ scheduleIncident()\l}"];
+  VehicleClass [label="{Vehicle|+ id, source, destination\l+ pathEdges : vector<Edge*>\l+ status\l+ spawnTime, arrivalTime\l|+ tick()\l+ enterEdge()\l+ arrive()\l}"];
+  TrafficSignalClass [label="{TrafficSignal|+ intersectionId\l+ greenDuration\l+ activeEdge : Edge*\l|+ update()\l+ setGreen()\l}"];
+  MetricsClass [label="{Metrics|+ totalVehiclesSpawned\l+ totalVehiclesArrived\l+ totalDelay\l+ history\l|+ update()\l+ recordArrival()\l+ printSummary()\l}"];
+  GraphClass -> NodeClass [label="contains"];
+  GraphClass -> EdgeClass [label="contains"];
+  Simulation -> GraphClass [label="uses"];
+  Simulation -> VehicleClass [label="manages"];
+  Simulation -> TrafficSignalClass [label="manages"];
+  Simulation -> MetricsClass [label="updates"];
+  Vehicle -> EdgeClass [label="traverses"];
+  TrafficSignal -> EdgeClass [label="controls"];
+}

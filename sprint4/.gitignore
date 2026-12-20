@@ -1,0 +1,23 @@
+# Build outputs
+build/
+out/
+cmake-build-*/
+Debug/
+Release/
+x64/
+.vs/
+.vscode/
+
+# Generated binaries and debug symbols
+*.exe
+*.dll
+*.obj
+*.o
+*.pdb
+*.ilk
+*.lib
+
+# IDE/user-specific files
+*.vcxproj.user
+*.suo
+.DS_Store

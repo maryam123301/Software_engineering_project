@@ -1,0 +1,15 @@
+digraph VehicleState {
+  graph [label="Vehicle Lifecycle — State Diagram", labelloc=t, fontsize=20, fontname="Arial", rankdir=LR, splines=true];
+  node [shape=ellipse, style="filled", fillcolor="#F5F8FC", color="#315A7D", fontname="Arial", fontsize=11];
+  edge [fontname="Arial", fontsize=10, color="#4B5563"];
+  Start [shape=point, label=""];
+  Waiting [label="WAITING"];
+  Moving [label="MOVING"];
+  Arrived [label="ARRIVED", fillcolor="#E6F4EA", color="#2F855A"];
+  Start -> Waiting [label="vehicle spawned / queued"];
+  Waiting -> Moving [label="green signal + downstream capacity"];
+  Moving -> Waiting [label="edge traversal complete\\nmore route edges remain"];
+  Moving -> Arrived [label="destination reached"];
+  Waiting -> Waiting [label="red signal or no capacity"];
+  Moving -> Moving [label="travel time remains"];
+}

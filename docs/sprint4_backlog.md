@@ -16,5 +16,14 @@ Priority: **M** = must, **S** = should, **C** = could (dropped first if time is 
 | B10| Clean README, tag release v1.0                                              | All					  | M  | Tag exists on GitHub																	  |
 
 **Order of work:** B1 and B2 first (everything else depends on them), then B3-B5, then B6-B8. B9 only if time remains.
+Product Owner Review (21 Dec 2026)
 
+Reviewed by Maryam (Sprint 4 Product Owner). Mapping to the Product Backlog:
+
+B1 = US-20 (GUI integration)
+B2 = US-24 (routing switch)
+B3 and B4 = US-25 (experiments, charts, summary table)
+B5 = US-26 (edge-case testing)
+B9 is part of US-20 and is listed under Future Work.
+B6 to B8 and B10 are process tasks and have no backlog story.
 

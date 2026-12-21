@@ -1,14 +1,16 @@
 # Product Backlog (Updated) - Traffic Flow Optimization System
 
-**Course:** EC-360 Software Engineering
-**Project:** Traffic Flow Optimization System
-**Last updated:** 21 December 2026 (end of Sprint 4)
+**Course:** EC-360 Software Engineering  
+**Project:** Traffic Flow Optimization System  
+**Last Updated:** 21 December 2026 (End of Sprint 4)  
 **Product Owners:** Eman (S1), Anousha (S2), Fatima (S3), Maryam (S4)
+
+---
 
 ## Product Backlog
 
 | Story ID | User Story / Feature | Priority | Points | Sprint | Status |
-|---|---|---|---:|---|---|
+|:---|:---|:---:|:---:|:---:|:---:|
 | US-01 | Traffic network represented as a directed graph | High | 3 | Sprint 1 | Done |
 | US-02 | Shortest-path calculation using Dijkstra | High | 5 | Sprint 1 | Done |
 | US-03 | Road congestion calculation | High | 3 | Sprint 1 | Done |
@@ -36,12 +38,18 @@
 | US-25 | Run experiments E1-E4 and make charts and summary table (added) | High | 5 | Sprint 4 | Done |
 | US-26 | Edge-case testing and complete test table (added) | High | 3 | Sprint 4 | Done |
 
+---
+
 ## Notes
+
 - US-21 to US-26 were added after Sprint 1 planning, based on work that appeared in later sprints.
 - Priorities and points are team estimates, not measured time.
-- Any story that is not accepted at the final review moves to "Future Work".
+- Any story that is not accepted at the final review moves to **Future Work**.
 
-## Future Work (not done in this project)
+---
+
+## Future Work (Not Done in This Project)
+
 - Real-time sensor data
 - Machine-learning traffic prediction
 - Multi-objective routing (time, fuel, distance)
